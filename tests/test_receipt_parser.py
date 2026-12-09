@@ -7,6 +7,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from receipt_parser.cli import main
+from receipt_parser.model import ReceiptParseError
 from receipt_parser.parser import filter_failed, load_receipts, parse_receipts, summarize
 
 SAMPLE = [
@@ -54,6 +55,10 @@ class ParseTests(unittest.TestCase):
     def test_accepts_object_wrapper(self):
         receipts = parse_receipts({'receipts': SAMPLE})
         self.assertEqual(len(receipts), 2)
+
+    def test_missing_gas_used_is_rejected(self):
+        with self.assertRaises(ReceiptParseError):
+            parse_receipts([{'transactionHash': '0x1', 'status': 1, 'cumulativeGasUsed': 1, 'from': '0xa'}])
 
     def test_loads_from_file(self):
         with tempfile.TemporaryDirectory() as tmp:
